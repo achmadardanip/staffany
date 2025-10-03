@@ -36,13 +36,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await storage.createShift(validation.data, ignoreClash === 'true');
       res.status(201).json(result);
     } catch (error) {
-      if (error instanceof Error && error.message === "Shift clashes with existing shift") {
-        // Get the clashing shift details
-        const clashingShift = await storage.checkShiftClash(req.body);
-        return res.status(409).json({ 
-          message: error.message,
-          clashingShift: clashingShift
-        });
+      if (error instanceof Error) {
+        const statusCode = (error as any).statusCode;
+        
+        if (error.message === "Shift clashes with existing shift") {
+          // Get the clashing shift details
+          const clashingShift = await storage.checkShiftClash(req.body);
+          return res.status(409).json({ 
+            message: error.message,
+            clashingShift: clashingShift
+          });
+        }
+        
+        if (statusCode) {
+          return res.status(statusCode).json({ message: error.message });
+        }
       }
       
       res.status(500).json({ message: error instanceof Error ? error.message : "Internal server error" });
@@ -64,16 +72,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await storage.updateShift(id, validation.data, ignoreClash === 'true');
       res.json(result);
     } catch (error) {
-      if (error instanceof Error && error.message === "Shift clashes with existing shift") {
-        // Get the clashing shift details
-        const existingShift = await storage.getShift(req.params.id);
-        if (existingShift) {
-          const updatedShift = { ...existingShift, ...req.body };
-          const clashingShift = await storage.checkShiftClash(updatedShift, req.params.id);
-          return res.status(409).json({ 
-            message: error.message,
-            clashingShift: clashingShift
-          });
+      if (error instanceof Error) {
+        const statusCode = (error as any).statusCode;
+        
+        if (error.message === "Shift clashes with existing shift") {
+          // Get the clashing shift details
+          const existingShift = await storage.getShift(req.params.id);
+          if (existingShift) {
+            const updatedShift = { ...existingShift, ...req.body };
+            const clashingShift = await storage.checkShiftClash(updatedShift, req.params.id);
+            return res.status(409).json({ 
+              message: error.message,
+              clashingShift: clashingShift
+            });
+          }
+        }
+        
+        if (statusCode) {
+          return res.status(statusCode).json({ message: error.message });
         }
       }
       
@@ -87,6 +103,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteShift(id);
       res.status(204).send();
     } catch (error) {
+      if (error instanceof Error) {
+        const statusCode = (error as any).statusCode;
+        if (statusCode) {
+          return res.status(statusCode).json({ message: error.message });
+        }
+      }
       res.status(500).json({ message: error instanceof Error ? error.message : "Internal server error" });
     }
   });

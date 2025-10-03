@@ -90,23 +90,17 @@ export class DatabaseStorage implements IStorage {
       : eq(shifts.date, shift.date);
     
     // Build time overlap conditions
-    // A shift overlaps if: startA < endB AND endA > startB
+    // Shifts overlap if: startA < endB AND endA > startB
+    // But touching shifts (one ends exactly when another starts) should NOT clash
+    // So we need: (startA < endB AND endA > startB) AND NOT (endA == startB OR startB == endA)
     const timeOverlapCondition = and(
-      or(
-        // Normal overlap check
-        and(
-          lte(shifts.startTime, shiftEnd),
-          gte(shifts.endTime, shiftStart)
-        ),
-        // Check if existing shift spans midnight and overlaps with our shift
-        and(
-          lte(shifts.startTime, shifts.endTime), // existing shift doesn't span midnight
-          or(
-            lte(shifts.startTime, shiftEnd),
-            gte(shifts.endTime, shiftStart)
-          )
-        )
-      )
+      // Basic overlap: existing shift starts before new shift ends
+      lte(shifts.startTime, shiftEnd),
+      // Basic overlap: existing shift ends after new shift starts
+      gte(shifts.endTime, shiftStart),
+      // Exclude touching: not (existing ends when new starts OR new ends when existing starts)
+      ne(shifts.endTime, shiftStart),
+      ne(shifts.startTime, shiftEnd)
     );
     
     // Build the where conditions
@@ -126,7 +120,9 @@ export class DatabaseStorage implements IStorage {
     // Check if the week is published
     const isPublished = await this.isWeekPublished(shift.date);
     if (isPublished) {
-      throw new Error("Cannot create shift in a published week");
+      const error = new Error("Cannot create shift in a published week");
+      (error as any).statusCode = 403;
+      throw error;
     }
 
     // Validate end time doesn't go past next day 20:00
@@ -161,14 +157,18 @@ export class DatabaseStorage implements IStorage {
   async updateShift(id: string, shift: Partial<InsertShift>, ignoreClash = false): Promise<{ shift: Shift; clashingShift?: Shift }> {
     const existingShift = await this.getShift(id);
     if (!existingShift) {
-      throw new Error("Shift not found");
+      const error = new Error("Shift not found");
+      (error as any).statusCode = 404;
+      throw error;
     }
 
     // Check if the week is published
     const checkDate = shift.date || existingShift.date;
     const isPublished = await this.isWeekPublished(checkDate);
     if (isPublished) {
-      throw new Error("Cannot edit shift in a published week");
+      const error = new Error("Cannot edit shift in a published week");
+      (error as any).statusCode = 403;
+      throw error;
     }
 
     const updatedShift = { ...existingShift, ...shift };
@@ -205,13 +205,17 @@ export class DatabaseStorage implements IStorage {
   async deleteShift(id: string): Promise<void> {
     const shift = await this.getShift(id);
     if (!shift) {
-      throw new Error("Shift not found");
+      const error = new Error("Shift not found");
+      (error as any).statusCode = 404;
+      throw error;
     }
 
     // Check if the week is published
     const isPublished = await this.isWeekPublished(shift.date);
     if (isPublished) {
-      throw new Error("Cannot delete shift in a published week");
+      const error = new Error("Cannot delete shift in a published week");
+      (error as any).statusCode = 403;
+      throw error;
     }
 
     await db.delete(shifts).where(eq(shifts.id, id));

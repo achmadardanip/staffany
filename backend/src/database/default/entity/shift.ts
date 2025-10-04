@@ -1,28 +1,48 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { EntitySchema } from "typeorm";
 import { BaseTimestamp } from "./baseTimestamp";
 
-@Entity("shifts")
-export default class Shift extends BaseTimestamp {
-  @PrimaryGeneratedColumn("uuid")
+export interface Shift extends BaseTimestamp {
   id: string;
-
-  @Column()
   name: string;
-
-  @Column({
-    type: "date",
-  })
   date: string;
-
-  @Column({
-    type: "time",
-    name: "start_time",
-  })
   startTime: string;
-
-  @Column({
-    type: "time",
-    name: "end_time",
-  })
   endTime: string;
 }
+
+const ShiftEntity = new EntitySchema<Shift>({
+  name: "Shift",
+  tableName: "shifts",
+  columns: {
+    id: {
+      type: "uuid",
+      primary: true,
+      generated: "uuid",
+    },
+    name: {
+      type: String,
+    },
+    date: {
+      type: "date",
+    },
+    startTime: {
+      type: "time",
+      name: "start_time",
+    },
+    endTime: {
+      type: "time",
+      name: "end_time",
+    },
+    createdAt: {
+      type: "timestamp",
+      name: "created_at",
+      createDate: true,
+    },
+    updatedAt: {
+      type: "timestamp",
+      name: "updated_at",
+      updateDate: true,
+    },
+  },
+});
+
+export default ShiftEntity;

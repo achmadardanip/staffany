@@ -1,16 +1,7 @@
 import axios from "axios";
 
-const API_BASE_URL = "/api/v1";
-
-export const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-export interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  results: T;
-}
+export const getAxiosInstance = () => {
+  return axios.create({
+    baseURL: process.env.REACT_APP_API_BASE_URL,
+  });
+};

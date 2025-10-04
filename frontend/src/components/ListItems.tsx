@@ -1,20 +1,34 @@
-import React from "react";
-import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import LayersIcon from "@mui/icons-material/Layers";
-import { Link as RouterLink } from "react-router-dom";
-import { ListItemButton } from "@mui/material";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import EventIcon from "@mui/icons-material/Event";
+import { useHistory, useLocation } from "react-router-dom";
 
-export const mainListItems = (
-  <div>
-    <ListItem disablePadding>
-      <ListItemButton component={RouterLink} to="/shift">
+export const mainListItems = () => {
+  const history = useHistory();
+  const location = useLocation();
+
+  return (
+    <div>
+      <ListItemButton
+        selected={location.pathname === "/"}
+        onClick={() => history.push("/")}
+      >
         <ListItemIcon>
-          <LayersIcon />
+          <DashboardIcon />
         </ListItemIcon>
-        <ListItemText primary="Shift" />
+        <ListItemText primary="Dashboard" />
       </ListItemButton>
-    </ListItem>
-  </div>
-);
+      <ListItemButton
+        selected={location.pathname.includes("/shift")}
+        onClick={() => history.push("/shift")}
+      >
+        <ListItemIcon>
+          <EventIcon />
+        </ListItemIcon>
+        <ListItemText primary="Shifts" />
+      </ListItemButton>
+    </div>
+  );
+};

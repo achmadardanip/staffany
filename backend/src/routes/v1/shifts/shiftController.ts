@@ -1,12 +1,10 @@
 import { Request, ResponseToolkit } from "@hapi/hapi";
 import * as shiftUsecase from "../../../usecases/shiftUsecase";
-import * as weekUsecase from "../../../usecases/weekUsecase";
-import { errorHandler, ApiError } from "../../../shared/functions/error";
+import { errorHandler } from "../../../shared/functions/error";
 import {
   ICreateShift,
   ISuccessResponse,
   IUpdateShift,
-  IShiftFilter,
 } from "../../../shared/interfaces";
 import moduleLogger from "../../../shared/functions/logger";
 
@@ -15,16 +13,16 @@ const logger = moduleLogger("shiftController");
 export const find = async (req: Request, h: ResponseToolkit) => {
   logger.info("Find shifts");
   try {
-    const filter = req.query as IShiftFilter;
+    const filter = req.query;
     const data = await shiftUsecase.find(filter);
     const res: ISuccessResponse = {
       statusCode: 200,
-      message: "Get shifts successful",
+      message: "Get shift successful",
       results: data,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
@@ -39,9 +37,9 @@ export const findById = async (req: Request, h: ResponseToolkit) => {
       message: "Get shift successful",
       results: data,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
@@ -58,21 +56,8 @@ export const create = async (req: Request, h: ResponseToolkit) => {
       results: data,
     };
     return h.response(res).code(201);
-  } catch (error) {
-    logger.error((error as Error).message);
-    
-    // Handle clash error specially
-    if ((error as ApiError).statusCode === 409) {
-      const clashingShift = (error as any).clashingShift;
-      return h
-        .response({
-          statusCode: 409,
-          message: (error as Error).message,
-          clashingShift,
-        })
-        .code(409);
-    }
-    
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
@@ -90,22 +75,9 @@ export const updateById = async (req: Request, h: ResponseToolkit) => {
       message: "Update shift successful",
       results: data,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
-    
-    // Handle clash error specially
-    if ((error as ApiError).statusCode === 409) {
-      const clashingShift = (error as any).clashingShift;
-      return h
-        .response({
-          statusCode: 409,
-          message: (error as Error).message,
-          clashingShift,
-        })
-        .code(409);
-    }
-    
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
@@ -120,26 +92,27 @@ export const deleteById = async (req: Request, h: ResponseToolkit) => {
       message: "Delete shift successful",
       results: null,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
 
+// Week controllers
 export const getWeek = async (req: Request, h: ResponseToolkit) => {
   logger.info("Get week");
   try {
     const startDate = req.params.startDate;
-    const data = await weekUsecase.getWeek(startDate);
+    const data = await shiftUsecase.getWeekInfo(startDate);
     const res: ISuccessResponse = {
       statusCode: 200,
       message: "Get week successful",
       results: data,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
@@ -148,32 +121,32 @@ export const publishWeek = async (req: Request, h: ResponseToolkit) => {
   logger.info("Publish week");
   try {
     const startDate = req.params.startDate;
-    const data = await weekUsecase.publishWeek(startDate);
+    const data = await shiftUsecase.publishWeek(startDate);
     const res: ISuccessResponse = {
       statusCode: 200,
-      message: "Week published successfully",
+      message: "Publish week successful",
       results: data,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };
 
-export const checkWeekPublished = async (req: Request, h: ResponseToolkit) => {
-  logger.info("Check week published");
+export const checkPublished = async (req: Request, h: ResponseToolkit) => {
+  logger.info("Check if week is published");
   try {
     const date = req.params.date;
-    const isPublished = await weekUsecase.isWeekPublished(date);
+    const data = await shiftUsecase.isPublished(date);
     const res: ISuccessResponse = {
       statusCode: 200,
-      message: "Check successful",
-      results: { isPublished },
+      message: "Check published successful",
+      results: data,
     };
-    return res;
-  } catch (error) {
-    logger.error((error as Error).message);
+    return h.response(res).code(200);
+  } catch (error: any) {
+    logger.error(error.message);
     return errorHandler(h, error);
   }
 };

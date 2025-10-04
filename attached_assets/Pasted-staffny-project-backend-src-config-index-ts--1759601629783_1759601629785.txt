@@ -1,0 +1,102 @@
+staffny_project/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── index.ts
+│   │   │   ├── server.ts
+│   │   │   └── swagger.ts
+│   │   ├── database/
+│   │   │   ├── default/
+│   │   │   │   ├── entity/
+│   │   │   │   │   ├── baseTimestamp.ts
+│   │   │   │   │   └── shift.ts
+│   │   │   │   └── repository/
+│   │   │   │       ├── __tests__/
+│   │   │   │       │   └── shiftRepository.spec.ts
+│   │   │   │       └── shiftRepository.ts
+│   │   │   └── index.ts
+│   │   ├── routes/
+│   │   │   ├── v1/
+│   │   │   │   ├── shifts/
+│   │   │   │   │   ├── index.ts
+│   │   │   │   │   └── shiftController.ts
+│   │   │   │   └── index.ts
+│   │   │   └── index.ts
+│   │   ├── shared/
+│   │   │   ├── classes/
+│   │   │   │   └── HttpError.ts
+│   │   │   ├── dtos/
+│   │   │   │   ├── filter.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── shift.ts
+│   │   │   ├── functions/
+│   │   │   │   ├── error.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── logger.ts
+│   │   │   └── interfaces/
+│   │   │       ├── index.ts
+│   │   │       ├── response.ts
+│   │   │       └── shift.ts
+│   │   ├── usecases/
+│   │   │   └── shiftUsecase.ts
+│   │   └── index.ts
+│   ├── .DS_Store
+│   ├── .env
+│   ├── .gitignore
+│   ├── .nvmrc
+│   ├── createdb.sh
+│   ├── jest.config.js
+│   ├── nodemon.json
+│   ├── ormconfig.js
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   └── tsconfig.json
+├── frontend/
+│   ├── public/
+│   │   ├── favicon.ico
+│   │   ├── index.html
+│   │   ├── logo192.png
+│   │   ├── logo512.png
+│   │   ├── manifest.json
+│   │   └── robots.txt
+│   ├── src/
+│   │   ├── commons/
+│   │   │   ├── colors.ts
+│   │   │   └── theme.ts
+│   │   ├── components/
+│   │   │   ├── ConfirmDialog.tsx
+│   │   │   ├── ErrorBoundary.tsx
+│   │   │   └── ListItems.tsx
+│   │   ├── helper/
+│   │   │   ├── api/
+│   │   │   │   ├── index.ts
+│   │   │   │   └── shift.ts
+│   │   │   └── error/
+│   │   │       └── index.ts
+│   │   ├── layouts/
+│   │   │   └── Dashboard.tsx
+│   │   ├── pages/
+│   │   │   ├── Home.tsx
+│   │   │   ├── Shift.tsx
+│   │   │   └── ShiftForm.tsx
+│   │   ├── App.css
+│   │   ├── App.test.tsx
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   ├── index.tsx
+│   │   ├── logo.svg
+│   │   ├── react-app-env.d.ts
+│   │   ├── reportWebVitals.ts
+│   │   ├── setupTests.ts
+│   │   └── theme.d.ts
+│   ├── .DS_Store
+│   ├── .env
+│   ├── .gitignore
+│   ├── .nvmrc
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   └── tsconfig.json
+├── .DS_Store
+└── README.md

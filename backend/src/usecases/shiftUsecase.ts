@@ -1,6 +1,6 @@
 import * as shiftRepository from "../database/default/repository/shiftRepository";
 import * as weekRepository from "../database/default/repository/weekRepository";
-import Shift from "../database/default/entity/shift";
+import type { Shift } from "../database/default/entity/shift";
 import { ICreateShift, IUpdateShift, IShiftFilter } from "../shared/interfaces";
 import { ApiError } from "../shared/functions/error";
 
@@ -127,7 +127,7 @@ function getWeekStartDate(date: string): string {
 // Helper to check if week is published
 async function isWeekPublished(date: string): Promise<boolean> {
   const weekStart = getWeekStartDate(date);
-  const week = await weekRepository.findByStartDate(weekStart);
+  const week = await weekRepository.findOne({ startDate: weekStart });
   return week ? week.isPublished : false;
 }
 
@@ -141,7 +141,7 @@ export const find = async (filter: IShiftFilter): Promise<Shift[]> => {
 export const findById = async (id: string): Promise<Shift> => {
   const shift = await shiftRepository.findById(id);
   if (!shift) {
-    throw new ApiError("Shift not found", 404);
+    throw new ApiError(404, "Shift not found");
   }
   return shift;
 };
@@ -156,30 +156,32 @@ export const create = async (
     payload.endTime
   );
   if (!durationCheck.valid) {
-    throw new ApiError(durationCheck.message!, 400);
+    throw new ApiError(400, durationCheck.message!);
   }
 
   // Check if week is published
   const published = await isWeekPublished(payload.date);
   if (published) {
-    throw new ApiError("Cannot create shift in a published week", 403);
+    throw new ApiError(403, "Cannot create shift in a published week");
   }
 
   // Check for clashes
   if (!ignoreClash) {
     const clash = await checkShiftClash(payload);
     if (clash) {
-      const error = new ApiError("Shift clashes with existing shift", 409);
+      const error = new ApiError(409, "Shift clashes with existing shift");
       (error as any).clashingShift = clash;
       throw error;
     }
   }
 
-  const shift = new Shift();
-  shift.name = payload.name;
-  shift.date = payload.date;
-  shift.startTime = payload.startTime;
-  shift.endTime = payload.endTime;
+  // Create plain object (EntitySchema doesn't use constructors)
+  const shift = {
+    name: payload.name,
+    date: payload.date,
+    startTime: payload.startTime,
+    endTime: payload.endTime,
+  };
 
   return shiftRepository.create(shift);
 };
@@ -192,7 +194,7 @@ export const updateById = async (
   // Get existing shift
   const existingShift = await shiftRepository.findById(id);
   if (!existingShift) {
-    throw new ApiError("Shift not found", 404);
+    throw new ApiError(404, "Shift not found");
   }
 
   // Merge update with existing shift
@@ -204,20 +206,20 @@ export const updateById = async (
     mergedShift.endTime
   );
   if (!durationCheck.valid) {
-    throw new ApiError(durationCheck.message!, 400);
+    throw new ApiError(400, durationCheck.message!);
   }
 
   // Check if week is published
   const published = await isWeekPublished(mergedShift.date);
   if (published) {
-    throw new ApiError("Cannot update shift in a published week", 403);
+    throw new ApiError(403, "Cannot update shift in a published week");
   }
 
   // Check for clashes
   if (!ignoreClash) {
     const clash = await checkShiftClash(mergedShift, id);
     if (clash) {
-      const error = new ApiError("Shift clashes with existing shift", 409);
+      const error = new ApiError(409, "Shift clashes with existing shift");
       (error as any).clashingShift = clash;
       throw error;
     }
@@ -225,7 +227,7 @@ export const updateById = async (
 
   const updated = await shiftRepository.updateById(id, payload);
   if (!updated) {
-    throw new ApiError("Shift not found", 404);
+    throw new ApiError(404, "Shift not found");
   }
   return updated;
 };
@@ -233,13 +235,13 @@ export const updateById = async (
 export const deleteById = async (id: string): Promise<void> => {
   const shift = await shiftRepository.findById(id);
   if (!shift) {
-    throw new ApiError("Shift not found", 404);
+    throw new ApiError(404, "Shift not found");
   }
 
   // Check if week is published
   const published = await isWeekPublished(shift.date);
   if (published) {
-    throw new ApiError("Cannot delete shift in a published week", 403);
+    throw new ApiError(403, "Cannot delete shift in a published week");
   }
 
   await shiftRepository.deleteById(id);
@@ -250,4 +252,54 @@ export const checkClash = async (
   excludeId?: string
 ): Promise<Shift | null> => {
   return checkShiftClash(shift, excludeId);
+};
+
+// Week-related functions
+export const getWeekInfo = async (startDate: string) => {
+  // Validate that startDate is a Monday
+  const date = new Date(startDate);
+  if (date.getDay() !== 1) {
+    throw new ApiError(400, "Start date must be a Monday");
+  }
+
+  // Calculate end date (Sunday)
+  const endDate = new Date(date);
+  endDate.setDate(endDate.getDate() + 6);
+  const endDateStr = endDate.toISOString().split("T")[0];
+
+  // Find or create week
+  let week = await weekRepository.findOne({ startDate });
+  if (!week) {
+    week = await weekRepository.create({
+      startDate,
+      endDate: endDateStr,
+      isPublished: false,
+      publishedAt: null,
+    });
+  }
+
+  return week;
+};
+
+export const publishWeek = async (startDate: string) => {
+  const week = await getWeekInfo(startDate);
+
+  if (week.isPublished) {
+    throw new ApiError(400, "Week is already published");
+  }
+
+  return weekRepository.updateByStartDate(startDate, {
+    isPublished: true,
+    publishedAt: new Date(),
+  });
+};
+
+export const isPublished = async (date: string) => {
+  const weekStart = getWeekStartDate(date);
+  const week = await weekRepository.findOne({ startDate: weekStart });
+
+  return {
+    isPublished: week ? week.isPublished : false,
+    week: week,
+  };
 };

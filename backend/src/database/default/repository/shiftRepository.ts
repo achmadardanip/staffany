@@ -1,12 +1,14 @@
-import AppDataSource from "../../index";
-import Shift from "../entity/shift";
+import { getConnection } from "../../index";
+import type { Shift } from "../entity/shift";
+import ShiftEntity from "../entity/shift";
 import moduleLogger from "../../../shared/functions/logger";
 
 const logger = moduleLogger("shiftRepository");
 
 export const find = async (where?: any): Promise<Shift[]> => {
   logger.info("Find");
-  const repository = AppDataSource.getRepository(Shift);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
   if (where) {
     return await repository.find({ where });
   }
@@ -15,20 +17,23 @@ export const find = async (where?: any): Promise<Shift[]> => {
 
 export const findById = async (id: string): Promise<Shift | null> => {
   logger.info("Find by id");
-  const repository = AppDataSource.getRepository(Shift);
-  return await repository.findOne({ where: { id } });
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
+  return await repository.findOne({ where: { id } as any });
 };
 
 export const findOne = async (where: any): Promise<Shift | null> => {
   logger.info("Find one");
-  const repository = AppDataSource.getRepository(Shift);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
   return await repository.findOne({ where });
 };
 
-export const create = async (payload: Shift): Promise<Shift> => {
+export const create = async (payload: Partial<Shift>): Promise<Shift> => {
   logger.info("Create");
-  const repository = AppDataSource.getRepository(Shift);
-  const newShift = await repository.save(payload);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
+  const newShift = await repository.save(payload as any);
   return newShift;
 };
 
@@ -37,14 +42,16 @@ export const updateById = async (
   payload: Partial<Shift>
 ): Promise<Shift | null> => {
   logger.info("Update by id");
-  const repository = AppDataSource.getRepository(Shift);
-  await repository.update(id, payload);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
+  await repository.update(id, payload as any);
   return findById(id);
 };
 
 export const deleteById = async (id: string | string[]): Promise<void> => {
   logger.info("Delete by id");
-  const repository = AppDataSource.getRepository(Shift);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
   await repository.delete(id);
 };
 
@@ -53,7 +60,8 @@ export const findByDateRange = async (
   endDate: string
 ): Promise<Shift[]> => {
   logger.info("Find by date range");
-  const repository = AppDataSource.getRepository(Shift);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(ShiftEntity);
   return await repository
     .createQueryBuilder("shift")
     .where("shift.date >= :startDate AND shift.date <= :endDate", {

@@ -1,59 +1,42 @@
 import { createTheme } from "@mui/material/styles";
-import { colors } from "./colors";
+import { STAFFANY_NAVY, STAFFANY_RED, STAFFANY_TURQOISE } from "./colors";
 
 declare module "@mui/material/styles" {
   interface Theme {
-    customColors: typeof colors;
+    customColors: {
+      navy: string;
+      red: string;
+      turquoise: string;
+    };
   }
   interface ThemeOptions {
-    customColors?: typeof colors;
+    customColors?: {
+      navy: string;
+      red: string;
+      turquoise: string;
+    };
   }
 }
 
 export const staffanyTheme = createTheme({
   palette: {
     primary: {
-      main: colors.turquoise,
+      main: STAFFANY_NAVY,
     },
     secondary: {
-      main: colors.darkGrey,
+      main: STAFFANY_RED,
+      contrastText: "white",
     },
     error: {
-      main: colors.error,
-    },
-    warning: {
-      main: colors.warning,
-    },
-    info: {
-      main: colors.info,
+      main: STAFFANY_RED,
     },
     success: {
-      main: colors.success,
-    },
-    background: {
-      default: colors.grey,
-      paper: colors.white,
+      main: STAFFANY_TURQOISE,
     },
   },
-  customColors: colors,
-  typography: {
-    fontFamily: [
-      "-apple-system",
-      "BlinkMacSystemFont",
-      '"Segoe UI"',
-      "Roboto",
-      '"Helvetica Neue"',
-      "Arial",
-      "sans-serif",
-    ].join(","),
-  },
-  components: {
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          textTransform: "none",
-        },
-      },
-    },
+  customColors: {
+    navy: STAFFANY_NAVY,
+    red: STAFFANY_RED,
+    turquoise: STAFFANY_TURQOISE,
   },
 });

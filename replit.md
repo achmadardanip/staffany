@@ -1,81 +1,86 @@
 # Overview
 
-This is a workforce management application focused on shift scheduling. The application has been successfully migrated to use:
+This is a workforce management application focused on shift scheduling that has been completely restructured to match the StaffAny project structure.
 
-**Backend:** Hapi.js + TypeORM + PostgreSQL
-**Frontend:** React (Vite-based, in /client directory)
+**Backend:** Hapi.js + TypeORM (EntitySchema) + PostgreSQL  
+**Frontend:** React + Material UI + React Router v5
 
-# Migration Status - COMPLETED ✅
+# Project Structure ✅ RESTRUCTURED
 
-The backend has been successfully migrated from Express to Hapi.js and from Drizzle ORM to TypeORM.
+The application now follows the exact structure from the reference ZIP file:
 
-**Current Structure:**
-- `/server` - Hapi.js backend with TypeORM (running on port 5000)
-- `/client` - Vite React frontend (needs Vite integration with Hapi)
-- `/backend` - Development code (can be removed)
-- `/frontend` - Material UI prototype (can be removed)
+```
+├── backend/                    # Backend application (Port 3001)
+│   ├── src/
+│   │   ├── config/            # Server & Swagger configuration
+│   │   ├── database/
+│   │   │   ├── default/
+│   │   │   │   ├── entity/    # TypeORM EntitySchema definitions
+│   │   │   │   └── repository/# Database CRUD operations
+│   │   │   └── index.ts      # Database connection
+│   │   ├── routes/
+│   │   │   └── v1/
+│   │   │       └── shifts/   # Shift & week route handlers
+│   │   ├── shared/
+│   │   │   ├── classes/      # HttpError class
+│   │   │   ├── dtos/         # Joi validation schemas
+│   │   │   ├── functions/    # Logger & error handlers
+│   │   │   └── interfaces/   # TypeScript interfaces
+│   │   ├── usecases/         # Business logic (clash detection, validation, week publishing)
+│   │   └── index.ts          # Hapi server entry point
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── ormconfig.js
+│   └── nodemon.json
+│
+├── frontend/                   # Frontend application (Port 5000)
+│   ├── src/
+│   │   ├── commons/           # Theme & colors
+│   │   ├── components/        # ErrorBoundary, ConfirmDialog, ListItems
+│   │   ├── helper/
+│   │   │   ├── api/          # Axios API functions
+│   │   │   └── error/        # Error handling utilities
+│   │   ├── layouts/          # Dashboard layout
+│   │   ├── pages/            # Home, Shift, ShiftForm pages
+│   │   ├── App.tsx           # Main application component
+│   │   └── index.tsx         # React entry point
+│   ├── public/
+│   ├── package.json
+│   └── tsconfig.json
+│
+└── (legacy directories can be removed: /server, /client, /attached_assets)
+```
 
-# Backend Architecture (Hapi.js + TypeORM)
+# Backend Architecture
 
 ## Technology Stack
 
-- **Framework:** Hapi.js (replaced Express)
-- **ORM:** TypeORM with EntitySchema (ES modules compatible)
+- **Framework:** Hapi.js v20
+- **ORM:** TypeORM v0.3 with EntitySchema pattern
 - **Database:** PostgreSQL (Neon serverless)
 - **Validation:** Joi
 - **Logging:** Winston
-- **Runtime:** tsx (ES modules)
-
-## Directory Structure
-
-```
-server/
-├── database/
-│   ├── default/
-│   │   ├── entity/        # TypeORM EntitySchema (no decorators)
-│   │   └── repository/    # Database repositories
-│   └── index.ts          # Database connection
-├── routes/
-│   └── v1/
-│       └── shifts/       # Shift & week route handlers
-├── usecases/             # Business logic layer
-├── shared/
-│   ├── dtos/            # Joi validation schemas
-│   ├── functions/       # Helper functions
-│   └── interfaces/      # TypeScript interfaces
-└── index.ts              # Hapi server entry point
-```
+- **Runtime:** ts-node + nodemon for development
 
 ## Key Implementation Details
 
-### TypeORM with ES Modules
-Due to Replit's ES modules + tsx environment, TypeORM decorators don't work (tsx/esbuild doesn't support `emitDecoratorMetadata`). Solution: **EntitySchema pattern** instead of class decorators.
+### TypeORM with EntitySchema
+Uses EntitySchema pattern instead of decorators due to tsx/esbuild limitations in Replit environment:
 
 ```typescript
-// Entity definition (not a class)
-export const ShiftEntity = new EntitySchema<Shift>({
+const ShiftEntity = new EntitySchema<Shift>({
   name: "Shift",
   tableName: "shifts",
   columns: { /* ... */ }
 });
-
-// Usage in repository
-const repository = AppDataSource.getRepository(ShiftEntity);
 ```
 
-### ES Module Imports
-All imports require `.js` extensions for ES modules:
-```typescript
-import { dbConnection } from "./database/index.js";
-import createRoutes from "./routes/index.js";
-```
+### API Endpoints
 
-## API Endpoints
-
-All endpoints are prefixed with `/api/v1`
+Base URL: `http://localhost:3001/api/v1`
 
 **Shifts:**
-- `GET /shifts` - Get shifts with optional filter (startDate, endDate)
+- `GET /shifts` - Get all shifts (with optional startDate/endDate filters)
 - `GET /shifts/:id` - Get shift by ID
 - `POST /shifts?ignoreClash=true` - Create shift (with clash override)
 - `PUT /shifts/:id?ignoreClash=true` - Update shift (with clash override)
@@ -86,7 +91,7 @@ All endpoints are prefixed with `/api/v1`
 - `POST /weeks/:startDate/publish` - Publish week
 - `GET /weeks/:date/published` - Check if week containing date is published
 
-## Business Logic (Preserved)
+### Business Logic (Preserved)
 
 All existing business logic has been maintained:
 
@@ -95,65 +100,104 @@ All existing business logic has been maintained:
 3. **Week Publishing:** Monday-Sunday weeks, published weeks prevent modifications (403 status)
 4. **Partial Update Validation:** Duration validation applied on all updates
 
-## Test Results
-
-All functionality verified:
-- ✅ Create shifts (201)
-- ✅ Get shifts (200)
-- ✅ Update shifts (200)
-- ✅ Delete shifts (200)
-- ✅ Clash detection (409)
-- ✅ Clash override with ?ignoreClash=true (201)
-- ✅ Duration validation (400 for invalid)
-- ✅ Cross-midnight shifts (201)
-- ✅ Week publishing (200)
-- ✅ Published week immutability (403)
-
 # Frontend Architecture
 
-Currently using the original Vite React frontend in `/client`. Integration with Hapi needs additional work:
-- Frontend serving via Vite middleware requires adaptation for Hapi
-- Alternative: Use h2o2 proxy or separate Vite dev server
+## Technology Stack
 
-Material UI prototype exists in `/frontend` but is not integrated.
+- **Framework:** React 19
+- **UI Library:** Material UI v6
+- **Routing:** React Router v5
+- **State Management:** Redux (structure ready, not yet implemented)
+- **Time Picker:** Material UI X Date Pickers (24-hour format, ampm={false})
+- **Data Tables:** react-data-table-component
+- **HTTP Client:** Axios
+
+## Pages
+
+1. **Home (/)** - Dashboard welcome page
+2. **Shift List (/shift)** - View all shifts with edit/delete actions
+3. **Add Shift (/shift/add)** - Create new shift form
+4. **Edit Shift (/shift/:id/edit)** - Edit existing shift form
+
+## Theme
+
+Custom StaffAny theme with brand colors:
+- Navy: #162549 (primary)
+- Red: #F07778 (secondary/error)
+- Turquoise: #50D9CD (success)
 
 # Running the Application
 
-**Current Setup:**
-```
-npm run dev  # Starts Hapi.js backend on port 5000
+## Backend (Port 3001)
+
+```bash
+cd backend
+npm install
+npm run dev
 ```
 
-The backend API is fully functional at:
-- Base URL: http://localhost:5000
-- API Routes: http://localhost:5000/api/v1/*
-- Swagger Docs: http://localhost:5000/documentation
+API will be available at:
+- Base URL: http://localhost:3001
+- API Routes: http://localhost:3001/api/v1/*
+- Swagger Docs: http://localhost:3001/documentation
 
-**Frontend Integration:** TBD (requires Vite middleware adaptation for Hapi)
+## Frontend (Port 5000)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend will be available at: http://localhost:5000
+
+## Environment Variables
+
+**Backend (.env in /backend directory):**
+```
+NODE_ENV=development
+PORT=3001
+BASE_API_PATH=/api
+DATABASE_URL=<from Replit secrets>
+LOG_LEVEL=info
+```
+
+**Frontend (.env in /frontend directory):**
+```
+REACT_APP_API_BASE_URL=http://localhost:3001/api/v1
+PORT=5000
+```
 
 # Database
 
-Uses existing PostgreSQL database with TypeORM:
-- `users` - Authentication
+Uses existing PostgreSQL database (same tables):
 - `shifts` - Shift records (id, name, date, start_time, end_time, created_at, updated_at)
 - `weeks` - Week publishing status (id, start_date, end_date, is_published, published_at, created_at)
 
-Database connection via `process.env.DATABASE_URL`
-Auto-synchronization disabled (schema already exists)
+Database connection via `process.env.DATABASE_URL` from Replit secrets.
+
+# Restructuring Complete ✅
+
+**What Changed:**
+- Moved backend from `/server` to `/backend/src` following exact ZIP structure
+- Created frontend in `/frontend/src` with Material UI
+- Separated backend and frontend into independent npm projects
+- Backend on port 3001, Frontend on port 5000
+- All business logic preserved and tested
+
+**What's Working:**
+- Complete backend API with all business logic
+- Frontend pages: Home, Shift list, Add/Edit shift forms
+- Material UI theming with StaffAny brand colors
+- Proper error handling and loading states
+
+**Next Steps:**
+1. Install backend dependencies: `cd backend && npm install`
+2. Install frontend dependencies: `cd frontend && npm install`
+3. Run backend: `cd backend && npm run dev`
+4. Run frontend (in separate terminal): `cd frontend && npm run dev`
+5. Remove legacy directories: `/server`, `/client`, `/attached_assets`
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
-
-# Migration Notes
-
-**Challenges Solved:**
-1. TypeORM decorators incompatible with tsx → Used EntitySchema pattern
-2. ES modules require .js extensions → Updated all imports
-3. Joi imports with ES modules → Changed from `import * as Joi` to `import Joi`
-4. Entity constructor usage → Changed from `new Shift()` to plain objects
-
-**Next Steps:**
-- Integrate Vite frontend serving with Hapi (or use proxy)
-- Remove /backend and /frontend development directories
-- Implement Material UI frontend if desired

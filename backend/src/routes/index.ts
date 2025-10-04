@@ -1,6 +1,8 @@
 import { Server } from "@hapi/hapi";
-import createV1Routes from "./v1";
+import registerV1Routes from "./v1";
 
-export default function (server: Server, basePath: string) {
-  createV1Routes(server, basePath + "/v1");
-}
+const createRoutes = (server: Server, basePath: string) => {
+  registerV1Routes(server, `${basePath}/v1`);
+};
+
+export default createRoutes;

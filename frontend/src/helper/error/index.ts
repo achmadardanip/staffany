@@ -1,9 +1,9 @@
 export const getErrorMessage = (error: any): string => {
-  if (error.response) {
-    return error.response.data?.message || error.response.statusText || "An error occurred";
+  if (error.response && error.response.data && error.response.data.message) {
+    return error.response.data.message;
   }
-  if (error.request) {
-    return "No response from server";
+  if (error.message) {
+    return error.message;
   }
-  return error.message || "An error occurred";
+  return "An unexpected error occurred";
 };

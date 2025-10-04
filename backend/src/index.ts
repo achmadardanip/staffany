@@ -4,10 +4,11 @@ import * as Qs from "qs";
 import * as Inert from "@hapi/inert";
 import * as Vision from "@hapi/vision";
 import * as HapiSwagger from "hapi-swagger";
+import * as Cors from "hapi-cors";
 
 import { serverConfig } from "./config";
 import createRoutes from "./routes";
-import { dbConnection } from "./database/index";
+import { dbConnection } from "./database";
 import swaggerOptions from "./config/swagger";
 
 dotenv.config();
@@ -15,15 +16,9 @@ dotenv.config();
 const init = async () => {
   const server = HapiServer({
     port: serverConfig.PORT,
-    host: serverConfig.HOST,
+    host: "0.0.0.0",
     query: {
-      parser: (query) => Qs.parse(query as any),
-    },
-    routes: {
-      cors: {
-        origin: ["*"],
-        credentials: true,
-      },
+      parser: (query: any) => Qs.parse(query),
     },
   });
 
@@ -34,20 +29,27 @@ const init = async () => {
       plugin: HapiSwagger,
       options: swaggerOptions,
     },
+    {
+      plugin: Cors,
+      options: {
+        origins: ["*"],
+        methods: ["POST, GET, OPTIONS, PATCH, PUT, DELETE"],
+      },
+    },
   ]);
 
   // Initialize database connection
   await dbConnection.getConnection();
 
-  // Register API routes
+  // Register routes
   createRoutes(server, serverConfig.BASE_REST_API_PATH);
 
-  // Root route
+  // Health check endpoint
   server.route({
     method: "GET",
     path: "/",
     handler: (request: Request, h: ResponseToolkit) => {
-      return "StaffAny API Server";
+      return { status: "ok", message: "StaffAny Shift Management API" };
     },
   });
 
@@ -56,7 +58,7 @@ const init = async () => {
     method: "*",
     path: "/{any*}",
     handler: function (request, h) {
-      return h.response({ message: "404 Error! Page Not Found!" }).code(404);
+      return h.response({ statusCode: 404, message: "Page Not Found" }).code(404);
     },
   });
 

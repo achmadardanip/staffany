@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState } from "react";
+import { FunctionComponent, ReactNode, useState } from "react";
 import { styled } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import MuiDrawer from "@mui/material/Drawer";
@@ -8,7 +8,6 @@ import Toolbar from "@mui/material/Toolbar";
 import List from "@mui/material/List";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
-import Container from "@mui/material/Container";
 import MenuIcon from "@mui/icons-material/Menu";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import { mainListItems } from "../components/ListItems";
@@ -63,20 +62,11 @@ const Drawer = styled(MuiDrawer, {
   },
 }));
 
-const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })<{
-  open?: boolean;
-}>(({ theme, open }) => ({
-  backgroundColor: theme.palette.background.default,
-  flexGrow: 1,
-  height: "100vh",
-  overflow: "auto",
-}));
-
-interface Props {
-  children: React.ReactNode;
+interface DashboardProps {
+  children: ReactNode;
 }
 
-const Dashboard: FunctionComponent<Props> = ({ children }) => {
+const Dashboard: FunctionComponent<DashboardProps> = ({ children }) => {
   const [open, setOpen] = useState(true);
 
   const toggleDrawer = () => {
@@ -87,7 +77,7 @@ const Dashboard: FunctionComponent<Props> = ({ children }) => {
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
       <AppBar position="absolute" open={open}>
-        <Toolbar sx={{ pr: "24px" }}>
+        <Toolbar>
           <IconButton
             edge="start"
             color="inherit"
@@ -107,7 +97,7 @@ const Dashboard: FunctionComponent<Props> = ({ children }) => {
             noWrap
             sx={{ flexGrow: 1 }}
           >
-            StaffAny
+            StaffAny Shift Management
           </Typography>
         </Toolbar>
       </AppBar>
@@ -124,14 +114,20 @@ const Dashboard: FunctionComponent<Props> = ({ children }) => {
             <ChevronLeftIcon />
           </IconButton>
         </Toolbar>
-        <List component="nav">{mainListItems}</List>
+        <List component="nav">{mainListItems()}</List>
       </Drawer>
-      <Main open={open}>
-        <Toolbar />
-        <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-          {children}
-        </Container>
-      </Main>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          height: "100vh",
+          overflow: "auto",
+          mt: 8,
+          p: 3,
+        }}
+      >
+        {children}
+      </Box>
     </Box>
   );
 };

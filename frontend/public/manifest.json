@@ -1,9 +1,8 @@
 {
   "short_name": "StaffAny",
-  "name": "StaffAny Workforce Management",
-  "icons": [],
+  "name": "StaffAny Shift Management",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#162549",
   "background_color": "#ffffff"
 }

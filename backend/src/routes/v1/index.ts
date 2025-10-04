@@ -1,6 +1,8 @@
 import { Server } from "@hapi/hapi";
-import createShiftRoutes from "./shifts";
+import registerShiftRoutes from "./shifts";
 
-export default function (server: Server, basePath: string) {
-  createShiftRoutes(server, basePath + "/shifts");
-}
+const register = (server: Server, basePath: string) => {
+  registerShiftRoutes(server, basePath);
+};
+
+export default register;

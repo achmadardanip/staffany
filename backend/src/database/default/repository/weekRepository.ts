@@ -1,45 +1,33 @@
-import AppDataSource from "../../index";
-import Week from "../entity/week";
+import { getConnection } from "../../index";
+import type { Week } from "../entity/week";
+import WeekEntity from "../entity/week";
 import moduleLogger from "../../../shared/functions/logger";
 
 const logger = moduleLogger("weekRepository");
 
 export const find = async (where?: any): Promise<Week[]> => {
   logger.info("Find");
-  const repository = AppDataSource.getRepository(Week);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(WeekEntity);
   if (where) {
     return await repository.find({ where });
   }
   return await repository.find();
 };
 
-export const findById = async (id: string): Promise<Week | null> => {
-  logger.info("Find by id");
-  const repository = AppDataSource.getRepository(Week);
-  return await repository.findOne({ where: { id } });
-};
-
-export const findByStartDate = async (startDate: string): Promise<Week | null> => {
-  logger.info("Find by start date");
-  const repository = AppDataSource.getRepository(Week);
-  return await repository.findOne({ where: { startDate } });
+export const findOne = async (where: any): Promise<Week | null> => {
+  logger.info("Find one");
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(WeekEntity);
+  return await repository.findOne({ where });
 };
 
 export const create = async (payload: Partial<Week>): Promise<Week> => {
   logger.info("Create");
-  const repository = AppDataSource.getRepository(Week);
-  const newWeek = await repository.save(payload);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(WeekEntity);
+  const newWeek = await repository.save(payload as any);
   return newWeek;
-};
-
-export const updateById = async (
-  id: string,
-  payload: Partial<Week>
-): Promise<Week | null> => {
-  logger.info("Update by id");
-  const repository = AppDataSource.getRepository(Week);
-  await repository.update(id, payload);
-  return findById(id);
 };
 
 export const updateByStartDate = async (
@@ -47,7 +35,8 @@ export const updateByStartDate = async (
   payload: Partial<Week>
 ): Promise<Week | null> => {
   logger.info("Update by start date");
-  const repository = AppDataSource.getRepository(Week);
-  await repository.update({ startDate }, payload);
-  return findByStartDate(startDate);
+  const dataSource = await getConnection();
+  const repository = dataSource.getRepository(WeekEntity);
+  await repository.update({ startDate } as any, payload as any);
+  return findOne({ startDate });
 };

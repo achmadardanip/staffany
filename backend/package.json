@@ -1,16 +1,21 @@
 {
   "name": "staffany-backend",
   "version": "1.0.0",
-  "description": "StaffAny workforce management backend",
+  "description": "StaffAny Shift Management Backend",
   "main": "dist/src/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "tsc",
     "start": "NODE_ENV=production node ./dist/src/index.js",
     "dev": "NODE_ENV=development nodemon",
-    "migrate": "ts-node ./node_modules/typeorm/cli.js migration:run",
-    "migrate:create": "ts-node ./node_modules/typeorm/cli.js migration:create",
-    "migrate:generate": "ts-node ./node_modules/typeorm/cli.js migration:generate"
+    "test": "echo \"Tests not configured yet\"",
+    "typecheck": "tsc --noEmit"
   },
+  "author": "",
+  "license": "ISC",
   "dependencies": {
     "@hapi/hapi": "^20.2.1",
     "@hapi/inert": "^6.0.4",
@@ -22,6 +27,7 @@
     "joi": "^17.13.3",
     "pg": "^8.7.1",
     "qs": "^6.10.2",
+    "reflect-metadata": "^0.1.13",
     "typeorm": "^0.3.20",
     "winston": "^3.3.3"
   },

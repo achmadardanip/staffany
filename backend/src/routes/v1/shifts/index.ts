@@ -1,122 +1,102 @@
 import { Server } from "@hapi/hapi";
 import * as shiftController from "./shiftController";
 import {
-  createShiftDto,
-  filterSchema,
-  idDto,
-  updateShiftDto,
+  createShiftSchema,
+  updateShiftSchema,
+  shiftFilterSchema,
 } from "../../../shared/dtos";
 
-export default function (server: Server, basePath: string) {
-  // Get shifts with filter
+const register = (server: Server, basePath: string) => {
+  // Shift routes
   server.route({
     method: "GET",
-    path: basePath,
+    path: `${basePath}/shifts`,
     handler: shiftController.find,
     options: {
-      description: "Get shifts with filter",
-      notes: "Get all shifts if filter is not specified.",
-      tags: ["api", "shift"],
+      description: "Get all shifts",
+      tags: ["api", "shifts"],
       validate: {
-        query: filterSchema,
+        query: shiftFilterSchema,
       },
     },
   });
 
-  // Get shift by id
   server.route({
     method: "GET",
-    path: basePath + "/{id}",
+    path: `${basePath}/shifts/{id}`,
     handler: shiftController.findById,
     options: {
-      description: "Get shift by id",
-      notes: "Get shift by id",
-      tags: ["api", "shift"],
-      validate: {
-        params: idDto,
-      },
+      description: "Get shift by ID",
+      tags: ["api", "shifts"],
     },
   });
 
-  // Create shift
   server.route({
     method: "POST",
-    path: basePath,
+    path: `${basePath}/shifts`,
     handler: shiftController.create,
     options: {
-      description: "Create shift",
-      notes: "Create shift",
-      tags: ["api", "shift"],
+      description: "Create a new shift",
+      tags: ["api", "shifts"],
       validate: {
-        payload: createShiftDto,
+        payload: createShiftSchema,
       },
     },
   });
 
-  // Update shift
   server.route({
     method: "PUT",
-    path: basePath + "/{id}",
+    path: `${basePath}/shifts/{id}`,
     handler: shiftController.updateById,
     options: {
-      description: "Update shift",
-      notes: "Update shift",
-      tags: ["api", "shift"],
+      description: "Update shift by ID",
+      tags: ["api", "shifts"],
       validate: {
-        params: idDto,
-        payload: updateShiftDto,
+        payload: updateShiftSchema,
       },
     },
   });
 
-  // Delete shift
   server.route({
     method: "DELETE",
-    path: basePath + "/{id}",
+    path: `${basePath}/shifts/{id}`,
     handler: shiftController.deleteById,
     options: {
-      description: "Delete shift",
-      notes: "Delete shift",
-      tags: ["api", "shift"],
-      validate: {
-        params: idDto,
-      },
+      description: "Delete shift by ID",
+      tags: ["api", "shifts"],
     },
   });
 
-  // Get week
+  // Week routes
   server.route({
     method: "GET",
-    path: "/api/v1/weeks/{startDate}",
+    path: `${basePath}/weeks/{startDate}`,
     handler: shiftController.getWeek,
     options: {
-      description: "Get week",
-      notes: "Get week by start date",
-      tags: ["api", "week"],
+      description: "Get week by start date",
+      tags: ["api", "weeks"],
     },
   });
 
-  // Publish week
   server.route({
     method: "POST",
-    path: "/api/v1/weeks/{startDate}/publish",
+    path: `${basePath}/weeks/{startDate}/publish`,
     handler: shiftController.publishWeek,
     options: {
-      description: "Publish week",
-      notes: "Publish week by start date",
-      tags: ["api", "week"],
+      description: "Publish a week",
+      tags: ["api", "weeks"],
     },
   });
 
-  // Check if week is published
   server.route({
     method: "GET",
-    path: "/api/v1/weeks/{date}/published",
-    handler: shiftController.checkWeekPublished,
+    path: `${basePath}/weeks/{date}/published`,
+    handler: shiftController.checkPublished,
     options: {
-      description: "Check if week is published",
-      notes: "Check if week is published",
-      tags: ["api", "week"],
+      description: "Check if week containing date is published",
+      tags: ["api", "weeks"],
     },
   });
-}
+};
+
+export default register;

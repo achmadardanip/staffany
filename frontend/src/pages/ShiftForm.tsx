@@ -1,181 +1,189 @@
-import React, { FunctionComponent, useState, useEffect } from "react";
-import Grid from "@mui/material/Grid";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
-import Alert from "@mui/material/Alert";
+import { useState, useEffect } from "react";
 import { useHistory, useParams } from "react-router-dom";
-import { getErrorMessage } from "../helper/error/index";
 import {
-  createShift,
-  getShiftById,
-  updateShiftById,
-  ShiftData,
-} from "../helper/api/shift";
-import { TimePicker } from "@mui/x-date-pickers/TimePicker";
-import { format, parse } from "date-fns";
+  Container,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  Box,
+  Alert,
+  CircularProgress,
+} from "@mui/material";
+import {  TimePicker } from "@mui/x-date-pickers";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { createShift, updateShiftById, getShiftById } from "../helper/api/shift";
+import { getErrorMessage } from "../helper/error";
 
-interface RouteParams {
-  id?: string;
-}
-
-const ShiftForm: FunctionComponent = () => {
+function ShiftForm() {
   const history = useHistory();
-  const { id } = useParams<RouteParams>();
+  const { id } = useParams<{ id?: string }>();
   const isEdit = Boolean(id);
 
-  const [name, setName] = useState("");
-  const [date, setDate] = useState("");
-  const [startTime, setStartTime] = useState<Date | null>(null);
-  const [endTime, setEndTime] = useState<Date | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    date: "",
+    startTime: new Date(),
+    endTime: new Date(),
+  });
   const [loading, setLoading] = useState(false);
-  const [errMsg, setErrMsg] = useState("");
+  const [error, setError] = useState("");
+  const [fetchLoading, setFetchLoading] = useState(isEdit);
 
   useEffect(() => {
     if (isEdit && id) {
-      const getData = async () => {
-        try {
-          setLoading(true);
-          const { results } = await getShiftById(id);
-          setName(results.name);
-          setDate(results.date);
-          
-          // Parse time strings to Date objects
-          if (results.startTime) {
-            const st = parse(results.startTime, "HH:mm:ss", new Date());
-            setStartTime(st);
-          }
-          if (results.endTime) {
-            const et = parse(results.endTime, "HH:mm:ss", new Date());
-            setEndTime(et);
-          }
-        } catch (error) {
-          setErrMsg(getErrorMessage(error));
-        } finally {
-          setLoading(false);
-        }
-      };
-      getData();
+      fetchShift();
     }
-  }, [isEdit, id]);
+  }, [id, isEdit]);
+
+  const fetchShift = async () => {
+    try {
+      setFetchLoading(true);
+      const response = await getShiftById(id!);
+      const shift = response.results;
+      setFormData({
+        name: shift.name,
+        date: shift.date,
+        startTime: new Date(`2000-01-01T${shift.startTime}`),
+        endTime: new Date(`2000-01-01T${shift.endTime}`),
+      });
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setFetchLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!name || !date || !startTime || !endTime) {
-      setErrMsg("All fields are required");
-      return;
-    }
-
     try {
       setLoading(true);
-      setErrMsg("");
+      setError("");
 
-      const shiftData = {
-        name,
-        date,
-        startTime: format(startTime, "HH:mm:ss"),
-        endTime: format(endTime, "HH:mm:ss"),
+      const payload = {
+        name: formData.name,
+        date: formData.date,
+        startTime: formData.startTime.toTimeString().slice(0, 5),
+        endTime: formData.endTime.toTimeString().slice(0, 5),
       };
 
       if (isEdit && id) {
-        await updateShiftById(id, shiftData);
+        await updateShiftById(id, payload);
       } else {
-        await createShift(shiftData);
+        await createShift(payload);
       }
-
       history.push("/shift");
-    } catch (error: any) {
-      const message = getErrorMessage(error);
-      setErrMsg(message);
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
+  if (fetchLoading) {
+    return (
+      <Container maxWidth="sm">
+        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+          <CircularProgress />
+        </Box>
+      </Container>
+    );
+  }
+
   return (
-    <Grid container spacing={3}>
-      <Grid item xs={12}>
-        <Card>
-          <CardContent>
-            <h2>{isEdit ? "Edit Shift" : "Add Shift"}</h2>
-            {errMsg && <Alert severity="error" sx={{ mb: 2 }}>{errMsg}</Alert>}
-            <form onSubmit={handleSubmit}>
-              <Grid container spacing={2}>
-                <Grid item xs={12}>
-                  <TextField
-                    fullWidth
-                    label="Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <TextField
-                    fullWidth
-                    label="Date"
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    required
-                  />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <TimePicker
-                    label="Start Time"
-                    value={startTime}
-                    onChange={(newValue) => setStartTime(newValue)}
-                    ampm={false}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        required: true,
-                      },
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <TimePicker
-                    label="End Time"
-                    value={endTime}
-                    onChange={(newValue) => setEndTime(newValue)}
-                    ampm={false}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        required: true,
-                      },
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                    disabled={loading}
-                    sx={{ mr: 1 }}
-                  >
-                    {loading ? "Saving..." : "Save"}
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    onClick={() => history.push("/shift")}
-                    disabled={loading}
-                  >
-                    Cancel
-                  </Button>
-                </Grid>
-              </Grid>
-            </form>
-          </CardContent>
-        </Card>
-      </Grid>
-    </Grid>
+    <Container maxWidth="sm">
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="h5" gutterBottom>
+          {isEdit ? "Edit Shift" : "Add New Shift"}
+        </Typography>
+
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+
+        <Box component="form" onSubmit={handleSubmit} sx={{ mt: 2 }}>
+          <TextField
+            fullWidth
+            label="Shift Name"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            required
+            margin="normal"
+          />
+
+          <TextField
+            fullWidth
+            label="Date"
+            type="date"
+            value={formData.date}
+            onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+            required
+            margin="normal"
+            InputLabelProps={{ shrink: true }}
+          />
+
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Box sx={{ mt: 2 }}>
+              <TimePicker
+                label="Start Time"
+                value={formData.startTime}
+                onChange={(newValue) =>
+                  setFormData({ ...formData, startTime: newValue || new Date() })
+                }
+                ampm={false}
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    margin: "normal",
+                    required: true,
+                  },
+                }}
+              />
+            </Box>
+
+            <Box sx={{ mt: 2 }}>
+              <TimePicker
+                label="End Time"
+                value={formData.endTime}
+                onChange={(newValue) =>
+                  setFormData({ ...formData, endTime: newValue || new Date() })
+                }
+                ampm={false}
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    margin: "normal",
+                    required: true,
+                  },
+                }}
+              />
+            </Box>
+          </LocalizationProvider>
+
+          <Box sx={{ mt: 3, display: "flex", gap: 2 }}>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={loading}
+              fullWidth
+            >
+              {loading ? <CircularProgress size={24} /> : isEdit ? "Update" : "Create"}
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => history.push("/shift")}
+              fullWidth
+            >
+              Cancel
+            </Button>
+          </Box>
+        </Box>
+      </Paper>
+    </Container>
   );
-};
+}
 
 export default ShiftForm;

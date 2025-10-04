@@ -148,6 +148,7 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
             <input
               {...form.register("startTime")}
               type="time"
+              step="1"
               id="start-time"
               className="form-input"
               data-testid="input-start-time"
@@ -166,6 +167,7 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
             <input
               {...form.register("endTime")}
               type="time"
+              step="1"
               id="end-time"
               className="form-input"
               data-testid="input-end-time"

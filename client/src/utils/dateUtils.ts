@@ -39,7 +39,8 @@ export const getNextHourTime = (): string => {
 };
 
 export const formatTime = (time: string): string => {
-  return time.substring(0, 5); // Remove seconds
+  const timeWithoutSeconds = time.substring(0, 5);
+  return `${timeWithoutSeconds}:00`;
 };
 
 export const formatDate = (date: string): string => {

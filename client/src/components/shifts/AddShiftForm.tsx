@@ -8,6 +8,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ClashingShift } from "@/types";
+import TimePicker from 'react-time-picker';
+import 'react-time-picker/dist/TimePicker.css';
+import 'react-clock/dist/Clock.css';
 
 interface AddShiftFormProps {
   currentDate: Date;
@@ -145,12 +148,13 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
             <label className="form-label required" htmlFor="start-time">
               Start Time
             </label>
-            <input
-              {...form.register("startTime")}
-              type="text"
-              placeholder="HH:MM:SS"
-              pattern="([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"
-              id="start-time"
+            <TimePicker
+              onChange={(value) => form.setValue("startTime", value || "")}
+              value={form.watch("startTime")}
+              format="HH:mm:ss"
+              maxDetail="second"
+              disableClock={false}
+              clearIcon={null}
               className="form-input"
               data-testid="input-start-time"
             />
@@ -165,12 +169,13 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
             <label className="form-label required" htmlFor="end-time">
               End Time
             </label>
-            <input
-              {...form.register("endTime")}
-              type="text"
-              placeholder="HH:MM:SS"
-              pattern="([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"
-              id="end-time"
+            <TimePicker
+              onChange={(value) => form.setValue("endTime", value || "")}
+              value={form.watch("endTime")}
+              format="HH:mm:ss"
+              maxDetail="second"
+              disableClock={false}
+              clearIcon={null}
               className="form-input"
               data-testid="input-end-time"
             />

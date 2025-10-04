@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getWeekRange } from "@/utils/dateUtils";
+import checklistIcon from "@assets/checklist_1759582340924.png";
 
 interface WeekPickerProps {
   currentDate: Date;
@@ -59,7 +60,7 @@ export default function WeekPicker({
       {isPublished && publishedAt && (
         <div className="week-published-info">
           <div className="week-indicator published">
-            <CheckCircle size={16} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+            <img src={checklistIcon} alt="published" style={{ width: '18px', height: '18px', display: 'inline-block', verticalAlign: 'middle', marginRight: '8px' }} />
             Week published on {formatPublishedDate(publishedAt)}
           </div>
         </div>

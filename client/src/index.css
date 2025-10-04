@@ -142,9 +142,8 @@
 
 .sidebar-toggle {
   position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 24px;
+  right: 16px;
   background: none;
   border: 1px solid var(--staffany-border);
   border-radius: 50%;

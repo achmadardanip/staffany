@@ -29,13 +29,13 @@ export const getWeekRange = (date: Date): { startDate: string; endDate: string; 
 
 export const getCurrentHourTime = (): string => {
   const now = new Date();
-  return `${now.getHours().toString().padStart(2, '0')}:00`;
+  return `${now.getHours().toString().padStart(2, '0')}:00:00`;
 };
 
 export const getNextHourTime = (): string => {
   const now = new Date();
   const nextHour = (now.getHours() + 1) % 24;
-  return `${nextHour.toString().padStart(2, '0')}:00`;
+  return `${nextHour.toString().padStart(2, '0')}:00:00`;
 };
 
 export const formatTime = (time: string): string => {

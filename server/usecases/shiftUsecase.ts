@@ -1,6 +1,6 @@
 import * as shiftRepository from "../database/default/repository/shiftRepository";
 import * as weekRepository from "../database/default/repository/weekRepository";
-import Shift from "../database/default/entity/shift";
+import type { Shift } from "../database/default/entity/shift";
 import { ICreateShift, IUpdateShift, IShiftFilter } from "../shared/interfaces";
 import { ApiError } from "../shared/functions/error";
 
@@ -175,13 +175,15 @@ export const create = async (
     }
   }
 
-  const shift = new Shift();
-  shift.name = payload.name;
-  shift.date = payload.date;
-  shift.startTime = payload.startTime;
-  shift.endTime = payload.endTime;
+  // Create plain object (EntitySchema doesn't use constructors)
+  const shift = {
+    name: payload.name,
+    date: payload.date,
+    startTime: payload.startTime,
+    endTime: payload.endTime,
+  };
 
-  return shiftRepository.create(shift);
+  return shiftRepository.create(shift as any);
 };
 
 export const updateById = async (

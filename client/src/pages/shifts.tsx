@@ -38,6 +38,8 @@ export default function Shifts() {
     isEdit: boolean;
   }>({ isOpen: false, isEdit: false });
   
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  
   const weekRange = getWeekRange(currentDate);
   
   // Update URL when week changes
@@ -202,9 +204,12 @@ export default function Shifts() {
   
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar />
+      <Sidebar 
+        isCollapsed={sidebarCollapsed}
+        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+      />
       
-      <div className="main-content">
+      <div className={`main-content ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
         <Header 
           showBackButton={showAddForm}
           onBack={handleFormBack}

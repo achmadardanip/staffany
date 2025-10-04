@@ -78,42 +78,62 @@ export class DatabaseStorage implements IStorage {
     nextDay.setDate(nextDay.getDate() + 1);
     const nextDayStr = nextDay.toISOString().split('T')[0];
     
+    const prevDay = new Date(shiftDate);
+    prevDay.setDate(prevDay.getDate() - 1);
+    const prevDayStr = prevDay.toISOString().split('T')[0];
+    
     const shiftStart = shift.startTime;
     const shiftEnd = shift.endTime;
     
     // Check if shift spans midnight
     const spansMidnight = shiftEnd < shiftStart;
     
-    // Build date conditions
-    const dateConditions = spansMidnight 
-      ? or(eq(shifts.date, shift.date), eq(shifts.date, nextDayStr))
-      : eq(shifts.date, shift.date);
+    // We need to normalize shifts to absolute timestamps to check overlaps
+    // For the new shift:
+    const newShiftStartAt = new Date(shift.date + 'T' + shiftStart);
+    const newShiftEndAt = new Date(shift.date + 'T' + shiftEnd);
+    if (spansMidnight) {
+      newShiftEndAt.setDate(newShiftEndAt.getDate() + 1);
+    }
     
-    // Build time overlap conditions
-    // Shifts overlap if: startA < endB AND endA > startB
-    // But touching shifts (one ends exactly when another starts) should NOT clash
-    // So we need: (startA < endB AND endA > startB) AND NOT (endA == startB OR startB == endA)
-    const timeOverlapCondition = and(
-      // Basic overlap: existing shift starts before new shift ends
-      lte(shifts.startTime, shiftEnd),
-      // Basic overlap: existing shift ends after new shift starts
-      gte(shifts.endTime, shiftStart),
-      // Exclude touching: not (existing ends when new starts OR new ends when existing starts)
-      ne(shifts.endTime, shiftStart),
-      ne(shifts.startTime, shiftEnd)
-    );
+    // Get all potentially overlapping shifts (same day, next day if spans midnight, prev day)
+    const datesToCheck = spansMidnight
+      ? [shift.date, nextDayStr, prevDayStr]
+      : [shift.date, prevDayStr];
     
-    // Build the where conditions
-    const whereConditions = excludeId
-      ? and(dateConditions, timeOverlapCondition, ne(shifts.id, excludeId))
-      : and(dateConditions, timeOverlapCondition);
-    
-    const clashingShifts = await db
+    const potentialClashes = await db
       .select()
       .from(shifts)
-      .where(whereConditions);
+      .where(
+        and(
+          or(...datesToCheck.map(d => eq(shifts.date, d))),
+          excludeId ? ne(shifts.id, excludeId) : undefined
+        )
+      );
     
-    return clashingShifts.length > 0 ? clashingShifts[0] : null;
+    // Check each potential clash
+    for (const existingShift of potentialClashes) {
+      // Normalize existing shift to absolute timestamps
+      const existingStartAt = new Date(existingShift.date + 'T' + existingShift.startTime);
+      const existingEndAt = new Date(existingShift.date + 'T' + existingShift.endTime);
+      if (existingShift.endTime < existingShift.startTime) {
+        // Existing shift spans midnight
+        existingEndAt.setDate(existingEndAt.getDate() + 1);
+      }
+      
+      // Check overlap using [start, end) semantics
+      // Two shifts clash if: A.start < B.end AND B.start < A.end
+      // If A.end == B.start, it's NOT a clash (boundary case)
+      const overlaps = 
+        newShiftStartAt.getTime() < existingEndAt.getTime() && 
+        existingStartAt.getTime() < newShiftEndAt.getTime();
+      
+      if (overlaps) {
+        return existingShift;
+      }
+    }
+    
+    return null;
   }
 
   async createShift(shift: InsertShift, ignoreClash = false): Promise<{ shift: Shift; clashingShift?: Shift }> {

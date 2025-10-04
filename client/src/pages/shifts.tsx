@@ -163,7 +163,9 @@ export default function Shifts() {
   };
   
   const handlePublish = () => {
-    publishMutation.mutate();
+    if (confirm("Are you sure you want to publish?")) {
+      publishMutation.mutate();
+    }
   };
   
   const handleFormBack = () => {

@@ -56,6 +56,7 @@ export const insertWeekSchema = createInsertSchema(weeks).pick({
   startDate: true,
   endDate: true,
   isPublished: true,
+  publishedAt: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

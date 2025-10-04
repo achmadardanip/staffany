@@ -246,7 +246,8 @@ export class DatabaseStorage implements IStorage {
       week = await this.createWeek({
         startDate,
         endDate: endDate.toISOString().split('T')[0],
-        isPublished: true
+        isPublished: true,
+        publishedAt: new Date()
       });
     } else {
       [week] = await db

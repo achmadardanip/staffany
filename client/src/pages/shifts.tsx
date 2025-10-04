@@ -78,14 +78,14 @@ export default function Shifts() {
   const { data: weekDetails } = useQuery({
     queryKey: ['/api/weeks', weekRange.startDate],
     queryFn: async () => {
-      if (!weekStatus?.isPublished) return null;
       const response = await fetch(`/api/weeks/${weekRange.startDate}`);
       if (!response.ok) {
-        return null;
+        throw new Error('Failed to fetch week details');
       }
       return response.json();
     },
-    enabled: weekStatus?.isPublished,
+    enabled: !!weekStatus?.isPublished,
+    retry: false,
   });
   
   // Publish week mutation

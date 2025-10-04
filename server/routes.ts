@@ -110,12 +110,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Validate shift duration if both startTime and endTime are provided
-      if (validation.data.startTime && validation.data.endTime) {
-        const durationCheck = validateShiftDuration(validation.data.startTime, validation.data.endTime);
-        if (!durationCheck.valid) {
-          return res.status(400).json({ message: durationCheck.message });
-        }
+      // Get existing shift to validate complete duration
+      const existingShift = await storage.getShift(id);
+      if (!existingShift) {
+        return res.status(404).json({ message: "Shift not found" });
+      }
+
+      // Merge update with existing shift
+      const mergedShift = { ...existingShift, ...validation.data };
+
+      // Validate shift duration using complete data
+      const durationCheck = validateShiftDuration(mergedShift.startTime, mergedShift.endTime);
+      if (!durationCheck.valid) {
+        return res.status(400).json({ message: durationCheck.message });
       }
 
       const result = await storage.updateShift(id, validation.data, ignoreClash === 'true');

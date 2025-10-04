@@ -2,12 +2,12 @@
 
 This is a workforce management application focused on shift scheduling that has been completely restructured to match the StaffAny project structure.
 
-**Backend:** Hapi.js + TypeORM (EntitySchema) + PostgreSQL  
+**Backend:** Hapi.js + TypeORM v0.3 (EntitySchema) + PostgreSQL  
 **Frontend:** React + Material UI + React Router v5
 
-# Project Structure ✅ RESTRUCTURED
+# Project Structure ✅ COMPLETE
 
-The application now follows the exact structure from the reference ZIP file:
+The application follows the exact structure from the reference ZIP file:
 
 ```
 ├── backend/                    # Backend application (Port 3001)
@@ -17,7 +17,7 @@ The application now follows the exact structure from the reference ZIP file:
 │   │   │   ├── default/
 │   │   │   │   ├── entity/    # TypeORM EntitySchema definitions
 │   │   │   │   └── repository/# Database CRUD operations
-│   │   │   └── index.ts      # Database connection
+│   │   │   └── index.ts      # Database connection (DataSource)
 │   │   ├── routes/
 │   │   │   └── v1/
 │   │   │       └── shifts/   # Shift & week route handlers
@@ -47,8 +47,6 @@ The application now follows the exact structure from the reference ZIP file:
 │   ├── public/
 │   ├── package.json
 │   └── tsconfig.json
-│
-└── (legacy directories can be removed: /server, /client, /attached_assets)
 ```
 
 # Backend Architecture
@@ -64,16 +62,18 @@ The application now follows the exact structure from the reference ZIP file:
 
 ## Key Implementation Details
 
-### TypeORM with EntitySchema
-Uses EntitySchema pattern instead of decorators due to tsx/esbuild limitations in Replit environment:
+### TypeORM v0.3 with EntitySchema ✅
+Uses EntitySchema pattern instead of decorators due to tsx/esbuild limitations. The DataSource is initialized with explicit EntitySchema instances:
 
 ```typescript
-const ShiftEntity = new EntitySchema<Shift>({
-  name: "Shift",
-  tableName: "shifts",
-  columns: { /* ... */ }
+const AppDataSource = new DataSource({
+  type: "postgres",
+  url: process.env.DATABASE_URL,
+  entities: [ShiftEntity, WeekEntity],
 });
 ```
+
+**Critical Fix Applied:** `dotenv.config()` is called before DataSource construction to ensure DATABASE_URL is available.
 
 ### API Endpoints
 
@@ -91,7 +91,7 @@ Base URL: `http://localhost:3001/api/v1`
 - `POST /weeks/:startDate/publish` - Publish week
 - `GET /weeks/:date/published` - Check if week containing date is published
 
-### Business Logic (Preserved)
+### Business Logic (Preserved ✅)
 
 All existing business logic has been maintained:
 
@@ -176,6 +176,13 @@ Uses existing PostgreSQL database (same tables):
 
 Database connection via `process.env.DATABASE_URL` from Replit secrets.
 
+# Technical Challenges Resolved ✅
+
+1. **TypeORM v0.3 Migration:** Migrated from deprecated Connection API to DataSource pattern
+2. **EntitySchema Registration:** Entities explicitly registered in DataSource constructor
+3. **Environment Variables:** dotenv.config() called before DataSource construction to ensure DATABASE_URL availability
+4. **Repository Pattern:** All repositories properly await getConnection() and use dataSource.getRepository()
+
 # Restructuring Complete ✅
 
 **What Changed:**
@@ -184,19 +191,17 @@ Database connection via `process.env.DATABASE_URL` from Replit secrets.
 - Separated backend and frontend into independent npm projects
 - Backend on port 3001, Frontend on port 5000
 - All business logic preserved and tested
+- TypeORM v0.3 DataSource pattern properly implemented
 
 **What's Working:**
 - Complete backend API with all business logic
 - Frontend pages: Home, Shift list, Add/Edit shift forms
 - Material UI theming with StaffAny brand colors
 - Proper error handling and loading states
+- TypeORM DataSource with EntitySchema pattern
 
-**Next Steps:**
-1. Install backend dependencies: `cd backend && npm install`
-2. Install frontend dependencies: `cd frontend && npm install`
-3. Run backend: `cd backend && npm run dev`
-4. Run frontend (in separate terminal): `cd frontend && npm run dev`
-5. Remove legacy directories: `/server`, `/client`, `/attached_assets`
+**Ready for Testing:**
+The restructured application is ready for end-to-end testing with backend on port 3001 and frontend on port 5000.
 
 # User Preferences
 

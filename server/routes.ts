@@ -5,6 +5,41 @@ import { insertShiftSchema } from "@shared/schema";
 import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
 
+// Helper function to validate shift duration
+function validateShiftDuration(startTime: string, endTime: string): { valid: boolean; message?: string } {
+  const [startHour, startMin, startSec] = startTime.split(':').map(Number);
+  const [endHour, endMin, endSec] = endTime.split(':').map(Number);
+  
+  const startMinutes = startHour * 60 + startMin + (startSec || 0) / 60;
+  const endMinutes = endHour * 60 + endMin + (endSec || 0) / 60;
+  
+  let durationMinutes: number;
+  
+  // Core rule: if end < start, shift continues to next day
+  if (endMinutes < startMinutes) {
+    // Next day shift
+    durationMinutes = (24 * 60 - startMinutes) + endMinutes;
+  } else if (endMinutes > startMinutes) {
+    // Same day shift
+    durationMinutes = endMinutes - startMinutes;
+  } else {
+    // end === start: same day, zero duration
+    return { valid: false, message: "Shift duration must be greater than 0 hours" };
+  }
+  
+  // Check for 24-hour duration (1440 minutes)
+  if (durationMinutes >= 1440) {
+    return { valid: false, message: "Shift cannot be 24 hours or longer" };
+  }
+  
+  // Check for zero or negative duration (should be caught above, but safety check)
+  if (durationMinutes <= 0) {
+    return { valid: false, message: "Shift duration must be greater than 0 hours" };
+  }
+  
+  return { valid: true };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Shift routes
   app.get("/api/shifts", async (req, res) => {
@@ -31,6 +66,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ 
           message: fromZodError(validation.error).toString()
         });
+      }
+
+      // Validate shift duration
+      const durationCheck = validateShiftDuration(validation.data.startTime, validation.data.endTime);
+      if (!durationCheck.valid) {
+        return res.status(400).json({ message: durationCheck.message });
       }
 
       const result = await storage.createShift(validation.data, ignoreClash === 'true');
@@ -67,6 +108,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ 
           message: fromZodError(validation.error).toString()
         });
+      }
+
+      // Validate shift duration if both startTime and endTime are provided
+      if (validation.data.startTime && validation.data.endTime) {
+        const durationCheck = validateShiftDuration(validation.data.startTime, validation.data.endTime);
+        if (!durationCheck.valid) {
+          return res.status(400).json({ message: durationCheck.message });
+        }
       }
 
       const result = await storage.updateShift(id, validation.data, ignoreClash === 'true');

@@ -1,81 +1,85 @@
-import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
+import { server as HapiServer } from "@hapi/hapi";
+import * as Inert from "@hapi/inert";
+import * as Vision from "@hapi/vision";
+import * as HapiSwagger from "hapi-swagger";
+import * as Qs from "qs";
+import { dbConnection } from "./database/index";
+import createRoutes from "./routes";
+import { serverConfig } from "./config";
+import swaggerOptions from "./config/swagger";
 import { setupVite, serveStatic, log } from "./vite";
 
-const app = express();
-
-declare module 'http' {
-  interface IncomingMessage {
-    rawBody: unknown
-  }
-}
-app.use(express.json({
-  verify: (req, _res, buf) => {
-    req.rawBody = buf;
-  }
-}));
-app.use(express.urlencoded({ extended: false }));
-
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
-    }
-  });
-
-  next();
-});
-
-(async () => {
-  const server = await registerRoutes(app);
-
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-    throw err;
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
-  }
-
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
+const init = async () => {
   const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
+  
+  const server = HapiServer({
     port,
     host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+    query: {
+      parser: (query) => Qs.parse(query as any),
+    },
+    routes: {
+      cors: {
+        origin: ["*"],
+        credentials: true,
+      },
+    },
   });
-})();
+
+  // Register Hapi plugins
+  await server.register([
+    Inert,
+    Vision,
+    {
+      plugin: HapiSwagger,
+      options: swaggerOptions,
+    },
+  ]);
+
+  // Initialize database connection
+  await dbConnection.getConnection();
+
+  // Register API routes (prefixed with /api/v1)
+  createRoutes(server, "/api/v1");
+
+  // In development, set up Vite middleware
+  // In production, serve static files
+  if (process.env.NODE_ENV === "development") {
+    // For development, we'll handle Vite through h2o2 proxy or direct integration
+    // For now, let's make sure API routes work
+    log("Development mode - API routes registered");
+  } else {
+    // In production, serve static files
+    server.route({
+      method: "GET",
+      path: "/{param*}",
+      handler: {
+        directory: {
+          path: "dist/public",
+          redirectToSlash: true,
+          index: true,
+        },
+      },
+    });
+  }
+
+  // Root API route
+  server.route({
+    method: "GET",
+    path: "/",
+    handler: (request, h) => {
+      return h.response({ message: "StaffAny API Server", status: "ok" }).code(200);
+    },
+  });
+
+  await server.start();
+  log(`Server running on port ${port}`);
+  log(`API Documentation: http://localhost:${port}/documentation`);
+};
+
+process.on("unhandledRejection", (err) => {
+  console.error(err);
+  process.exit(1);
+});
+
+init();

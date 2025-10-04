@@ -4,7 +4,6 @@ import * as Qs from "qs";
 import * as Inert from "@hapi/inert";
 import * as Vision from "@hapi/vision";
 import * as HapiSwagger from "hapi-swagger";
-import * as Cors from "hapi-cors";
 
 import { serverConfig } from "./config";
 import createRoutes from "./routes";

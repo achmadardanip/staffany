@@ -3,11 +3,11 @@ import * as Inert from "@hapi/inert";
 import * as Vision from "@hapi/vision";
 import * as HapiSwagger from "hapi-swagger";
 import * as Qs from "qs";
-import { dbConnection } from "./database/index";
-import createRoutes from "./routes";
-import { serverConfig } from "./config";
-import swaggerOptions from "./config/swagger";
-import { setupVite, serveStatic, log } from "./vite";
+import { dbConnection } from "./database/index.js";
+import createRoutes from "./routes/index.js";
+import { serverConfig } from "./config/index.js";
+import swaggerOptions from "./config/swagger.js";
+import { setupVite, serveStatic, log } from "./vite.js";
 
 const init = async () => {
   const port = parseInt(process.env.PORT || '5000', 10);

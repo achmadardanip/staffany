@@ -1,13 +1,13 @@
 import { Server } from "@hapi/hapi";
-import * as shiftController from "./shiftController";
+import * as shiftController from "./shiftController.js";
 import {
   createShiftDto,
   filterSchema,
   idDto,
   updateShiftDto,
-} from "../../../shared/dtos";
+} from "../../../shared/dtos/index.js";
 
-export default function (server: Server, basePath: string) {
+export default function createShiftRoutes(server: Server, basePath: string) {
   // Get shifts with filter
   server.route({
     method: "GET",

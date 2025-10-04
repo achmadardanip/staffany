@@ -1,6 +1,6 @@
 import { Server } from "@hapi/hapi";
-import createV1Routes from "./v1";
+import createV1Routes from "./v1/index.js";
 
-export default function (server: Server, basePath: string) {
-  createV1Routes(server, basePath + "/v1");
+export default function createRoutes(server: Server, basePath: string) {
+  createV1Routes(server, basePath);
 }

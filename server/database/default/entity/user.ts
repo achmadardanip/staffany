@@ -1,13 +1,28 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { EntitySchema } from "typeorm";
 
-@Entity("users")
-export default class User {
-  @PrimaryGeneratedColumn("uuid")
+export interface User {
   id: string;
-
-  @Column({ unique: true })
   username: string;
-
-  @Column()
   password: string;
 }
+
+export const UserEntity = new EntitySchema<User>({
+  name: "User",
+  tableName: "users",
+  columns: {
+    id: {
+      type: "uuid",
+      primary: true,
+      generated: "uuid",
+    },
+    username: {
+      type: String,
+      unique: true,
+    },
+    password: {
+      type: String,
+    },
+  },
+});
+
+export default UserEntity;

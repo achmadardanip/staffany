@@ -1,4 +1,4 @@
-import * as Joi from "joi";
+import Joi from "joi";
 
 export const idDto = Joi.object({
   id: Joi.string().uuid().required(),

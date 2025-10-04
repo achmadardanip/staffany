@@ -1,39 +1,48 @@
-import { Column, Entity, PrimaryGeneratedColumn, CreateDateColumn } from "typeorm";
+import { EntitySchema } from "typeorm";
 
-@Entity("weeks")
-export default class Week {
-  @PrimaryGeneratedColumn("uuid")
+export interface Week {
   id: string;
-
-  @Column({
-    type: "date",
-    unique: true,
-    name: "start_date",
-  })
   startDate: string;
-
-  @Column({
-    type: "date",
-    name: "end_date",
-  })
   endDate: string;
-
-  @Column({
-    type: "boolean",
-    default: false,
-    name: "is_published",
-  })
   isPublished: boolean;
-
-  @Column({
-    type: "timestamp",
-    nullable: true,
-    name: "published_at",
-  })
   publishedAt: Date | null;
-
-  @CreateDateColumn({
-    name: "created_at",
-  })
   createdAt: Date;
 }
+
+export const WeekEntity = new EntitySchema<Week>({
+  name: "Week",
+  tableName: "weeks",
+  columns: {
+    id: {
+      type: "uuid",
+      primary: true,
+      generated: "uuid",
+    },
+    startDate: {
+      type: "date",
+      name: "start_date",
+      unique: true,
+    },
+    endDate: {
+      type: "date",
+      name: "end_date",
+    },
+    isPublished: {
+      type: "boolean",
+      default: false,
+      name: "is_published",
+    },
+    publishedAt: {
+      type: "timestamp",
+      nullable: true,
+      name: "published_at",
+    },
+    createdAt: {
+      type: "timestamp",
+      name: "created_at",
+      createDate: true,
+    },
+  },
+});
+
+export default WeekEntity;

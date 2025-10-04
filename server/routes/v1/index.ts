@@ -1,6 +1,6 @@
 import { Server } from "@hapi/hapi";
-import createShiftRoutes from "./shifts";
+import createShiftRoutes from "./shifts/index.js";
 
-export default function (server: Server, basePath: string) {
+export default function createV1Routes(server: Server, basePath: string) {
   createShiftRoutes(server, basePath + "/shifts");
 }

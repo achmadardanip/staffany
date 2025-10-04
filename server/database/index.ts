@@ -1,17 +1,17 @@
 import { DataSource } from "typeorm";
 import * as dotenv from "dotenv";
-import Shift from "./default/entity/shift";
-import Week from "./default/entity/week";
-import User from "./default/entity/user";
+import ShiftEntity from "./default/entity/shift.js";
+import WeekEntity from "./default/entity/week.js";
+import UserEntity from "./default/entity/user.js";
 
 dotenv.config();
 
 const AppDataSource = new DataSource({
   type: "postgres",
   url: process.env.DATABASE_URL,
-  synchronize: process.env.NODE_ENV === "development",
+  synchronize: false, // Database schema already exists
   logging: process.env.NODE_ENV === "development",
-  entities: [Shift, Week, User],
+  entities: [ShiftEntity, WeekEntity, UserEntity],
   migrations: [],
   subscribers: [],
 });

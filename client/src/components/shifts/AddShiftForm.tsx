@@ -8,9 +8,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ClashingShift } from "@/types";
-import TimePicker from 'react-time-picker';
-import 'react-time-picker/dist/TimePicker.css';
-import 'react-clock/dist/Clock.css';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 
 interface AddShiftFormProps {
   currentDate: Date;
@@ -24,6 +24,25 @@ const shiftFormSchema = insertShiftSchema.extend({
 });
 
 type ShiftFormData = z.infer<typeof shiftFormSchema>;
+
+// Helper function to convert HH:mm:ss string to Date object
+const timeStringToDate = (timeString: string): Date => {
+  const [hours, minutes, seconds] = timeString.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours || 0);
+  date.setMinutes(minutes || 0);
+  date.setSeconds(seconds || 0);
+  return date;
+};
+
+// Helper function to convert Date object to HH:mm:ss string
+const dateToTimeString = (date: Date | null): string => {
+  if (!date) return '';
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  const seconds = date.getSeconds().toString().padStart(2, '0');
+  return `${hours}:${minutes}:${seconds}`;
+};
 
 export default function AddShiftForm({ currentDate, onBack, editingShift, onClashDetected }: AddShiftFormProps) {
   const { toast } = useToast();
@@ -98,14 +117,15 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
   }, [form.getValues()]);
 
   return (
-    <div className="form-container">
-      <div className="form-header">
-        <span className="btn-cancel" onClick={onBack} data-testid="button-back-form">
-          BACK
-        </span>
-      </div>
-      
-      <form onSubmit={form.handleSubmit(onSubmit)} data-testid="form-shift">
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <div className="form-container">
+        <div className="form-header">
+          <span className="btn-cancel" onClick={onBack} data-testid="button-back-form">
+            BACK
+          </span>
+        </div>
+        
+        <form onSubmit={form.handleSubmit(onSubmit)} data-testid="form-shift">
         <div className="form-group">
           <label className="form-label required" htmlFor="shift-name">
             Shift Name
@@ -149,14 +169,19 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
               Start Time
             </label>
             <TimePicker
-              onChange={(value) => form.setValue("startTime", value || "")}
-              value={form.watch("startTime")}
-              format="HH:mm:ss"
-              maxDetail="second"
-              disableClock={false}
-              clearIcon={null}
-              className="form-input"
-              data-testid="input-start-time"
+              value={timeStringToDate(form.watch("startTime"))}
+              onChange={(newValue) => {
+                const timeString = dateToTimeString(newValue);
+                form.setValue("startTime", timeString);
+              }}
+              ampm={false}
+              format="HH:mm"
+              slotProps={{
+                textField: {
+                  className: "form-input",
+                  inputProps: { 'data-testid': 'input-start-time' }
+                }
+              }}
             />
             {form.formState.errors.startTime && (
               <div className="error-message" data-testid="error-start-time">
@@ -170,14 +195,19 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
               End Time
             </label>
             <TimePicker
-              onChange={(value) => form.setValue("endTime", value || "")}
-              value={form.watch("endTime")}
-              format="HH:mm:ss"
-              maxDetail="second"
-              disableClock={false}
-              clearIcon={null}
-              className="form-input"
-              data-testid="input-end-time"
+              value={timeStringToDate(form.watch("endTime"))}
+              onChange={(newValue) => {
+                const timeString = dateToTimeString(newValue);
+                form.setValue("endTime", timeString);
+              }}
+              ampm={false}
+              format="HH:mm"
+              slotProps={{
+                textField: {
+                  className: "form-input",
+                  inputProps: { 'data-testid': 'input-end-time' }
+                }
+              }}
             />
             {form.formState.errors.endTime && (
               <div className="error-message" data-testid="error-end-time">
@@ -198,6 +228,7 @@ export default function AddShiftForm({ currentDate, onBack, editingShift, onClas
           </button>
         </div>
       </form>
-    </div>
+      </div>
+    </LocalizationProvider>
   );
 }

@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import MenuIcon from "@mui/icons-material/Menu";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import { mainListItems } from "../components/ListItems";
+import { MainListItems } from "../components/ListItems";
 
 const drawerWidth = 240;
 
@@ -114,7 +114,7 @@ const Dashboard: FunctionComponent<DashboardProps> = ({ children }) => {
             <ChevronLeftIcon />
           </IconButton>
         </Toolbar>
-        <List component="nav">{mainListItems()}</List>
+        <List component="nav"><MainListItems /></List>
       </Drawer>
       <Box
         component="main"

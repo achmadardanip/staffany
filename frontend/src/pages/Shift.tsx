@@ -9,7 +9,6 @@ import {
   Alert,
   CircularProgress,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
 import DataTable from "react-data-table-component";
 import { getShifts, deleteShiftById } from "../helper/api/shift";
 import { getErrorMessage } from "../helper/error";
@@ -115,7 +114,6 @@ function Shift() {
           <Typography variant="h5">Shift Management</Typography>
           <Button
             variant="contained"
-            startIcon={<AddIcon />}
             onClick={() => history.push("/shift/add")}
           >
             Add Shift

@@ -1,0 +1,48 @@
+fix error
+
+~/workspace/backend$ npm run dev
+
+> staffany-backend@1.0.0 dev
+> NODE_ENV=development nodemon
+
+[nodemon] 3.1.10
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): src/**/*
+[nodemon] watching extensions: ts,js,json
+[nodemon] starting `ts-node src/index.ts`
+/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:859
+    return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+           ^
+TSError: ⨯ Unable to compile TypeScript:
+src/index.ts:4:24 - error TS7016: Could not find a declaration file for module '@hapi/inert'. '/home/runner/workspace/backend/node_modules/@hapi/inert/lib/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/hapi__inert` if it exists or add a new declaration (.d.ts) file containing `declare module '@hapi/inert';`
+
+4 import * as Inert from "@hapi/inert";
+                         ~~~~~~~~~~~~~
+src/index.ts:5:25 - error TS7016: Could not find a declaration file for module '@hapi/vision'. '/home/runner/workspace/backend/node_modules/@hapi/vision/lib/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/hapi__vision` if it exists or add a new declaration (.d.ts) file containing `declare module '@hapi/vision';`
+
+5 import * as Vision from "@hapi/vision";
+                          ~~~~~~~~~~~~~~
+src/index.ts:7:23 - error TS7016: Could not find a declaration file for module 'hapi-cors'. '/home/runner/workspace/backend/node_modules/hapi-cors/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/hapi-cors` if it exists or add a new declaration (.d.ts) file containing `declare module 'hapi-cors';`
+
+7 import * as Cors from "hapi-cors";
+                        ~~~~~~~~~~~
+
+    at createTSError (/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:859:12)
+    at reportTSError (/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:863:19)
+    at getOutput (/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:1077:36)
+    at Object.compile (/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:1433:41)
+    at Module.m._compile (/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:1617:30)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1613:10)
+    at Object.require.extensions.<computed> [as .ts] (/home/runner/workspace/backend/node_modules/ts-node/src/index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1275:32)
+    at Function.Module._load (node:internal/modules/cjs/loader:1096:12)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12) {
+  diagnosticCodes: [ 7016, 7016, 7016 ]
+}
+[nodemon] app crashed - waiting for file changes before starting...
+
+
+also please delete dashboard menu and change the shift menu icon in sidebar to suitcase, make sure the publish button is exist too, the publish button and add shift button should have no icon

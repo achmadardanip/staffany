@@ -1,9 +1,12 @@
 import { server as HapiServer, Request, ResponseToolkit } from "@hapi/hapi";
 import * as dotenv from "dotenv";
 import * as Qs from "qs";
+// @ts-ignore
 import * as Inert from "@hapi/inert";
+// @ts-ignore
 import * as Vision from "@hapi/vision";
 import * as HapiSwagger from "hapi-swagger";
+// @ts-ignore
 import * as Cors from "hapi-cors";
 
 import { serverConfig } from "./config";
